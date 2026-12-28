@@ -1,0 +1,1 @@
+[{"sample":true,"input":"1\n3 3\n1 2 3\n4 8 2\n1 5 3","output":"8"},{"sample":false,"input":"1\n3 3\n3 2 1\n2 8 4\n3 5 1","output":"10"},{"sample":false,"input":"1\n3 3\n1 2 3\n8 4 2\n5 1 3","output":"8"},{"sample":false,"input":"1\n3 3\n1 2 3\n4 2 8\n1 5 3","output":"6"}]

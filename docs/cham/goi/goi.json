@@ -1,0 +1,113 @@
+{
+ "co": {
+  "cpp17": [
+   "-std=gnu++17",
+   "-O2",
+   "-DONLINE_JUDGE",
+   "-D_WASI_EMULATED_PROCESS_CLOCKS",
+   "-D_WASI_EMULATED_SIGNAL",
+   "-w",
+   "-fno-strict-return",
+   "-fno-finite-loops",
+   "-fsanitize=null",
+   "-fsanitize-trap=null",
+   "-D_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR",
+   "-D_LIBCPP_ENABLE_CXX17_REMOVED_BINDERS",
+   "-D_LIBCPP_ENABLE_CXX17_REMOVED_RANDOM_SHUFFLE",
+   "-D_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION",
+   "-D_LIBCPP_ENABLE_CXX20_REMOVED_BINDER_TYPEDEFS",
+   "-D_LIBCPP_ENABLE_CXX20_REMOVED_NEGATORS",
+   "-D_LIBCPP_ENABLE_CXX20_REMOVED_TYPE_TRAITS",
+   "-Wno-c++11-narrowing"
+  ],
+  "cpp20": [
+   "-std=gnu++20",
+   "-O2",
+   "-DONLINE_JUDGE",
+   "-D_WASI_EMULATED_PROCESS_CLOCKS",
+   "-D_WASI_EMULATED_SIGNAL",
+   "-w",
+   "-fno-strict-return",
+   "-fno-finite-loops",
+   "-fsanitize=null",
+   "-fsanitize-trap=null",
+   "-D_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR",
+   "-D_LIBCPP_ENABLE_CXX17_REMOVED_BINDERS",
+   "-D_LIBCPP_ENABLE_CXX17_REMOVED_RANDOM_SHUFFLE",
+   "-D_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION",
+   "-D_LIBCPP_ENABLE_CXX20_REMOVED_BINDER_TYPEDEFS",
+   "-D_LIBCPP_ENABLE_CXX20_REMOVED_NEGATORS",
+   "-D_LIBCPP_ENABLE_CXX20_REMOVED_TYPE_TRAITS",
+   "-Wno-c++11-narrowing"
+  ],
+  "c11": [
+   "-std=gnu11",
+   "-O2",
+   "-DONLINE_JUDGE",
+   "-D_WASI_EMULATED_PROCESS_CLOCKS",
+   "-D_WASI_EMULATED_SIGNAL",
+   "-w",
+   "-fno-strict-return",
+   "-fno-finite-loops",
+   "-fsanitize=null",
+   "-fsanitize-trap=null",
+   "-Wno-implicit-function-declaration",
+   "-Wno-implicit-int",
+   "-Wno-int-conversion",
+   "-Wno-incompatible-pointer-types",
+   "-Wno-return-mismatch"
+  ]
+ },
+ "goi": {
+  "thu-vien.tar": {
+   "f": "thu-vien.tar.082ab3db52.gz",
+   "n": 2555671,
+   "r": 15043072
+  },
+  "clang.wasm": {
+   "f": "clang.wasm.5434931133.gz",
+   "n": 22646446,
+   "r": 74467624
+  },
+  "clang2.wasm": {
+   "f": "clang2.wasm.960c326eb9.gz",
+   "n": 13932,
+   "r": 37626
+  },
+  "clang3.wasm": {
+   "f": "clang3.wasm.63680c0431.gz",
+   "n": 1599,
+   "r": 5458
+  },
+  "clang4.wasm": {
+   "f": "clang4.wasm.f544dc9cc4.gz",
+   "n": 478,
+   "r": 787
+  },
+  "cpp17.pch": {
+   "f": "cpp17.pch.081461b6cc.gz",
+   "n": 12386982,
+   "r": 19633572
+  },
+  "cpp20.pch": {
+   "f": "cpp20.pch.ce9c48a514.gz",
+   "n": 16500927,
+   "r": 26502392
+  },
+  "bu.json": {
+   "f": "bu.json.484e1d7490.gz",
+   "n": 19546,
+   "r": 242525
+  },
+  "python.wasm": {
+   "f": "python.wasm.e14d49ceca.gz",
+   "n": 3593128,
+   "r": 9597892
+  },
+  "python.zip": {
+   "f": "python.zip.2bd3394a14.gz",
+   "n": 2503691,
+   "r": 2545550
+  }
+ }
+}

@@ -1,0 +1,1 @@
+[{"sample":true,"input":"2\n6 4\n1 3 5 6\n6 4\n2 3 4 6","output":"9\n12"},{"sample":false,"input":"1\n6 4\n1 3 5 6","output":"9"},{"sample":false,"input":"2\n6 4\n2 3 4 6\n6 4\n2 3 4 6","output":"12\n12"},{"sample":false,"input":"3\n6 4\n2 3 4 6\n6 4\n2 3 4 6\n6 4\n2 3 4 6","output":"12\n12\n12"},{"sample":false,"input":"1\n6 4\n2 3 4 6","output":"12"}]

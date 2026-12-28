@@ -1,0 +1,6 @@
+/node_modules/
+/backup/
+/data/
+/.claude/
+*.log
+__pycache__/

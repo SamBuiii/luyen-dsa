@@ -1,0 +1,1 @@
+[{"sample":true,"input":"2\n6 4\n8 19","output":"A\nB"},{"sample":false,"input":"2\n10 21\n10 8","output":"B\nB"}]

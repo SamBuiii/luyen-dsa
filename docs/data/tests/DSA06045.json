@@ -1,0 +1,1 @@
+[{"sample":true,"input":"7\nBABBAAB","output":"13"},{"sample":true,"input":"6\nBAABBA","output":"8"},{"sample":false,"input":"9\nAAABAABAA","output":"27"},{"sample":false,"input":"6\nABABBB","output":"10"},{"sample":false,"input":"9\nAAAAABAAB","output":"27"},{"sample":false,"input":"8\nBBBBAAAB","output":"19"},{"sample":false,"input":"3\nBBA","output":"1"}]

@@ -1,0 +1,1 @@
+[{"sample":true,"input":"1\n3 2\n2 1 6\n1 5","output":"3"},{"sample":false,"input":"1\n3 2\n6 1 2\n5 1","output":"3"},{"sample":false,"input":"1\n3 2\n1 6 2\n5 1","output":"3"},{"sample":false,"input":"1\n3 2\n2 6 1\n5 1","output":"3"}]

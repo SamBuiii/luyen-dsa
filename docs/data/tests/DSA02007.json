@@ -1,0 +1,1 @@
+[{"sample":true,"input":"3\n4\n1234567\n3\n3435335\n2\n1034","output":"7654321\n5543333\n4301"},{"sample":false,"input":"2\n2\n1034\n2\n1034","output":"4301\n4301"},{"sample":false,"input":"1\n4\n1234567","output":"7654321"},{"sample":false,"input":"2\n3\n3435335\n4\n1234567","output":"5543333\n7654321"},{"sample":false,"input":"1\n2\n1034","output":"4301"}]

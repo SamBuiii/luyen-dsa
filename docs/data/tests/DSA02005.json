@@ -1,0 +1,1 @@
+[{"sample":true,"input":"2  \nAB\nABC","output":"AB BA\nABC ACB BAC BCA CAB CBA"},{"sample":false,"input":"3\nBB\nBA\nAA","output":"BB BB \nBA AB \nAA AA"},{"sample":false,"input":"3\nAB\nBA\nBA","output":"AB BA \nBA AB \nBA AB"}]

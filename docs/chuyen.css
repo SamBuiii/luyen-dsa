@@ -1,0 +1,18 @@
+/* Chuyển trang (chuyen.js). data-go là hướng: in vào bài, out về trang chủ, next bài sau, prev bài trước. Nền bàn đứng yên */
+[data-go] { --t:.55s; --e:cubic-bezier(.2,.9,.2,1); --d:1; } [data-go=prev] { --d:-1; } [data-go] #app { view-transition-name:trang; } [data-go] .dock { view-transition-name:thanh; } :is([data-go=in],[data-go=out]) .win.on[data-w=ed] { view-transition-name:ed; } [data-go] .bd h1 { width:fit-content; }
+::view-transition { pointer-events:none; } [data-go]::view-transition-group(*) { animation-duration:var(--t); animation-timing-function:var(--e); } [data-go]::view-transition-old(root) { display:none; } [data-go]::view-transition-new(root) { animation:none; }
+@keyframes vt-in { from { transform:var(--a,none); opacity:var(--o,1); } } @keyframes vt-out { to { transform:var(--b,none); opacity:var(--o,1); } } @keyframes vt-mo { to { opacity:0; } } @keyframes vt-hien { from { opacity:0; } }
+
+/* Trang cũ mờ nhanh, dòng bài nở thành cửa sổ đề, cửa sổ code vào sau một nhịp */
+[data-go]::view-transition-old(trang) { animation:vt-mo calc(var(--t)*.5) var(--e) both; } [data-go]::view-transition-new(trang) { animation:vt-hien var(--t) var(--e) both; }
+[data-go]::view-transition-group(khung) { border-radius:.75rem; background:var(--pn); box-shadow:0 0 0 1px var(--ln),0 24px 60px -18px rgba(0,0,0,.5); } [data-go]::view-transition-image-pair(khung) { overflow:clip; border-radius:.75rem; } [data-go]::view-transition-old(khung) { animation:vt-mo calc(var(--t)*.35) linear both; } [data-go]::view-transition-new(khung) { animation:vt-hien calc(var(--t)*.5) linear both; }
+[data-go]::view-transition-new(ed) { --a:translateX(3.75rem); --o:0; animation:vt-in var(--t) var(--e) calc(var(--t)*.15) both; } [data-go]::view-transition-old(ed) { --b:translateX(3.75rem); --o:0; animation:vt-out calc(var(--t)*.6) var(--e) both; }
+
+/* Tên bài: lúc vào chỉ dùng chữ của trang mới nên không bị hai lớp chữ chồng nhau, lúc về thì đổi lớp giữa chừng */
+[data-go]::view-transition-old(ten),[data-go]::view-transition-new(ten) { height:100%; width:auto; } [data-go=in]::view-transition-new(ten) { animation:none; } [data-go=in]::view-transition-old(ten) { display:none; } [data-go=out]::view-transition-old(ten) { animation:vt-mo calc(var(--t)*.12) calc(var(--t)*.4) linear both; } [data-go=out]::view-transition-new(ten) { animation:vt-hien calc(var(--t)*.12) calc(var(--t)*.4) linear both; }
+
+/* Sang bài khác: chữ trượt ngang, bị cắt trong khung của chính cửa sổ đó */
+[data-go]::view-transition-image-pair(bd),[data-go]::view-transition-image-pair(edt) { overflow:clip; } [data-go]::view-transition-new(bd),[data-go]::view-transition-new(edt) { --a:translateX(calc(var(--d)*100%)); animation:vt-in var(--t) var(--e) both; } [data-go]::view-transition-old(bd),[data-go]::view-transition-old(edt) { --b:translateX(calc(var(--d)*-100%)); animation:vt-out var(--t) var(--e) both; }
+
+/* Thanh dưới: thanh cũ mờ đi trước rồi thanh mới mới hiện, chữ không chồng lên nhau */
+[data-go]::view-transition-group(thanh) { z-index:9; } [data-go]::view-transition-old(thanh) { animation:vt-mo calc(var(--t)*.25) linear both; } [data-go]::view-transition-new(thanh) { animation:vt-hien calc(var(--t)*.35) calc(var(--t)*.25) linear both; } :is([data-go=next],[data-go=prev])::view-transition-old(thanh) { display:none; } :is([data-go=next],[data-go=prev])::view-transition-new(thanh) { animation:none; }

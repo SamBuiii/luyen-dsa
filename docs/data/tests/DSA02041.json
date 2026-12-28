@@ -1,0 +1,1 @@
+[{"sample":true,"input":"2\n10\n6","output":"3\n2"},{"sample":false,"input":"3\n7\n13\n6","output":"3\n4\n2"},{"sample":false,"input":"5\n11\n7\n11\n11\n8","output":"4\n3\n4\n4\n3"},{"sample":false,"input":"4\n6\n7\n5\n13","output":"2\n3\n3\n4"},{"sample":false,"input":"2\n7\n9","output":"3\n2"},{"sample":false,"input":"3\n8\n9\n9","output":"3\n2\n2"}]

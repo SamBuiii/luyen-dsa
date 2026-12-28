@@ -1,0 +1,55 @@
+// Luồng chạy Python (Pyodide: CPython bản WebAssembly). Nạp một lần, mỗi test chạy trong một không gian tên mới
+import { tai, dem } from './tai.js';
+const GOC = new URL('./goi/', import.meta.url).href, that = self.fetch.bind(self), MAX_OUT = 64 << 20; let bao, input = new Uint8Array(), p = 0, out = [], err = [], nOut = 0;
+self.fetch = (u, o) => { const s = String(u.url || u); return s.endsWith('pyodide.asm.wasm') ? tai('python.wasm', bao, 'application/wasm') : s.endsWith('python_stdlib.zip') ? tai('python.zip', bao, 'application/zip') : that(u, o); };
+const MAY = `
+import sys, io, os, gc, traceback, threading, random
+_fd = [os.dup(i) for i in range(3)]
+# Trình duyệt không mở được luồng mới. Bài hay dùng Thread để tăng ngăn xếp thì cứ chạy thẳng
+threading.Thread.start = lambda self: self.run()
+threading.Thread.join = lambda self, timeout=None: None
+threading.stack_size = lambda n=0: 0
+_goc = set(sys.modules)
+def _dich(src):
+    try: compile(src, 'main.py', 'exec')
+    except (SyntaxError, ValueError, OverflowError, MemoryError, RecursionError) as e: return ''.join(traceback.format_exception_only(type(e), e))
+def _chay(src):
+    for i, f in enumerate(_fd): os.dup2(f, i)
+    sys.stdin = io.TextIOWrapper(io.BufferedReader(io.FileIO(0, closefd=False), 65536), encoding='utf-8', errors='surrogateescape')
+    sys.stdout = io.TextIOWrapper(io.BufferedWriter(io.FileIO(1, 'w', closefd=False), 65536), encoding='utf-8', errors='surrogateescape')
+    sys.stderr = io.TextIOWrapper(io.FileIO(2, 'w', closefd=False), encoding='utf-8', errors='backslashreplace', write_through=True)
+    sys.__stdin__, sys.__stdout__ = sys.stdin, sys.stdout
+    sys.setrecursionlimit(1000); sys.argv = ['main.py']; random.seed(); r = 0
+    g = {'__name__': '__main__', '__builtins__': __builtins__, '__file__': 'main.py'}
+    def loi(e):
+        t = e.__traceback__
+        while t and t.tb_frame.f_code.co_filename != 'main.py': t = t.tb_next
+        traceback.print_exception(type(e), e, t)
+    try: exec(compile(src, 'main.py', 'exec'), g)
+    except SystemExit as e:
+        if isinstance(e.code, str): print(e.code, file=sys.stderr); r = 1
+        else: r = e.code or 0
+    except MemoryError as e: loi(e); r = 135
+    except BaseException as e: loi(e); r = 1
+    try: sys.stdout.flush()
+    except Exception: pass
+    g.clear(); gc.collect(); return r
+`;
+let py, chay, dich, dau; const nap = async () => {
+  bao = await dem(['python.wasm', 'python.zip'], m => postMessage(m)); const { loadPyodide } = await import('./goi/pyodide.mjs');
+  py = await loadPyodide({ indexURL: GOC, env: { HOME: '/home', PYTHONHASHSEED: '0' }, args: [] });
+  py.setStdin({ read: b => { const s = input.subarray(p, p + b.length); b.set(s); p += s.length; return s.length; } });
+  py.setStdout({ write: b => { if ((nOut += b.length) > MAX_OUT) throw new Error('OLE'); out.push(b.slice()); return b.length; } }); py.setStderr({ write: b => { if (err.length < 400) err.push(b.slice()); return b.length; } });
+  py.runPython(MAY); chay = py.globals.get('_chay'); dich = py.globals.get('_dich'); dau = py._module.HEAP8.length;
+};
+const san = nap(), gop = a => { const r = new Uint8Array(a.reduce((s, x) => s + x.length, 0)); let i = 0; for (const x of a) { r.set(x, i); i += x.length; } return r; };
+san.then(() => postMessage({ san: true }), e => postMessage({ hong: e instanceof TypeError || /^HTTP/.test(e.message) ? 'mang' : String(e?.message || e) }));
+onmessage = ({ data }) => lam(data).catch(e => postMessage({ hong: String(e?.message || e) }));
+async function lam(data) {
+  await san; if ('dich' in data) { postMessage({ xong: { loi: dich(data.dich), to: py._module.HEAP8.length > dau + 24e6 } }); return; }
+  input = data.input; p = nOut = 0; out = []; err = []; let st = 'OK', ly = '', chet = false; postMessage({ go: true }); const t = performance.now();
+  try { const r = chay(data.source); if (r === 135) { st = 'MLE'; ly = 'xin quá nhiều bộ nhớ một lúc'; } else if (r) { st = 'RTE'; } }
+  catch (e) { chet = true; st = nOut > MAX_OUT ? 'OLE' : 'RTE'; ly = /call stack|recursion/i.test(e.message) ? 'tràn stack (đệ quy quá sâu?)' : 'Python bị sập'; } // chet: bản Python này hỏng rồi, cham.js mở luồng khác
+  const ms = Math.round(performance.now() - t), kb = Math.round((py._module.HEAP8.length - dau) / 1024) + 10240; if (nOut > MAX_OUT) { st = 'OLE'; chet = true; } else if (kb > data.mb * 1024) { st = 'MLE'; chet = true; } // bộ nhớ chỉ lớn lên, không nhỏ lại. Python vừa mở trên máy thật chiếm chừng 10 MB
+  const o = st === 'OLE' ? new Uint8Array() : gop(out); postMessage({ xong: { st, ly, ms, kb, out: o, err: chet && st !== 'RTE' ? '' : new TextDecoder().decode(gop(err)).slice(-2000), chet } }, [o.buffer]);
+}

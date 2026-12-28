@@ -1,0 +1,1 @@
+[{"sample":true,"input":"2\n144615\n4976135\n44\n88","output":"4\n0"},{"sample":false,"input":"2\n44\n88\n44\n88","output":"0\n0"},{"sample":false,"input":"1\n44\n88","output":"0"}]

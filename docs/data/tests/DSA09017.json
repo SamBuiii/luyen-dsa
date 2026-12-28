@@ -1,0 +1,1 @@
+[{"sample":true,"input":"2\n4\n1 2\n1 3\n2 4\n4\n1 2\n1 3\n2 3","output":"YES\nNO"},{"sample":false,"input":"2\n4\n1 2\n1 3\n2 3\n4\n1 2\n1 3\n2 3","output":"NO\nNO"},{"sample":false,"input":"3\n4\n1 2\n1 3\n2 3\n4\n1 2\n1 3\n2 4\n4\n1 2\n1 3\n2 3","output":"NO\nYES\nNO"},{"sample":false,"input":"1\n4\n1 2\n1 3\n2 4","output":"YES"}]

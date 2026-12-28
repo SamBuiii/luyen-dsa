@@ -1,0 +1,7 @@
+{
+  "name": "luyen-dsa",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.mjs --open", "goi": "node scripts/dong-goi.mjs", "test": "node scripts/kiem-tra.mjs" },
+  "devDependencies": { "@yowasp/clang": "22.0.0-git20695-13", "pyodide": "314.0.8" }
+}
