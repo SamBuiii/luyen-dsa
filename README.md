@@ -1,5 +1,7 @@
 # Luyện DSA
 
+**Mở web: https://sambuiii.github.io/luyen-dsa/**
+
 383 bài Cấu trúc dữ liệu và giải thuật, làm và chấm ngay trong trình duyệt. Không cần đăng nhập, không cần cài gì, không có máy chủ: code của bạn được biên dịch và chạy trên chính máy bạn.
 
 ## Cách dùng
