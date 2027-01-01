@@ -36,7 +36,7 @@ export async function dich(lang, source, mb, signal, bao) {
   const id = ++so, r = await new Promise((ok, no) => { signal?.addEventListener('abort', () => no(signal.reason), { once: true }); let timer; const canh = () => { clearTimeout(timer); timer = setTimeout(() => { D.tat(); ok({ loi: 'Biên dịch quá 30 giây.' }); }, 30000); }; canh(); D.hoi({ id, lang, source, mb }, { bao: t => { canh(); bao?.(t); } }).then(ok, no).finally(() => clearTimeout(timer)); }); // bấm Dừng thì bỏ kết quả chứ không tắt luồng: nạp lại trình biên dịch lâu hơn
   return r.loi ? { loi: r.loi } : { lang, wasm: r.wasm, mod: await WebAssembly.compile(r.wasm) };
 }
-const MA = new TextEncoder(), GIAI = new TextDecoder();
+const MA = new TextEncoder(), GIAI = new TextDecoder(), TT = new Set(['OK', 'TLE', 'MLE', 'RTE', 'OLE']), so0 = x => (Number.isFinite(x) ? x : 0); // code của người dùng chạy trong luồng phụ nên không tin kiểu dữ liệu nó gửi về
 export async function chay(b, input, lim, signal) {
   signal?.throwIfAborted(); const han = lim.ms * RONG(b.lang), vao = () => MA.encode(input.endsWith('\n') ? input : input + '\n'), tle = { status: 'TLE', ms: han, kb: 0, output: '', stderr: '', reason: '' }; let r;
   if (b.lang === 'py') { const i = vao(); r = await P.hoi({ source: b.source, input: i, mb: lim.mb, tep: lim.tep }, { choSan: true, chuyen: [i.buffer], han, signal }); if (r?.chet) P.tat(); }
@@ -45,8 +45,8 @@ export async function chay(b, input, lim, signal) {
     if (!SAU) { r.st = 'RTE'; r.ly = 'đệ quy sâu quá mức trình duyệt này chịu được, thử Chrome hoặc Edge bản mới'; break; }
     const { dao } = await import('./sau.js'); b.sau = await WebAssembly.compile(await dao(b.wasm)); // từ test này trở đi chạy bản đệ quy sâu
   }
-  if (!r) return tle; if (r.st === 'OK' && r.ms > han) return { ...tle, ms: r.ms, kb: r.kb };
-  return { status: r.st, ms: r.ms, kb: r.kb, output: GIAI.decode(r.out), stderr: r.err, reason: r.ly, man: r.man };
+  if (!r) return { ...tle, cat: true }; if (r.st === 'OK' && r.ms > han) return { ...tle, ms: r.ms, kb: r.kb };
+  return { status: TT.has(r.st) ? r.st : 'RTE', ms: so0(r.ms), kb: so0(r.kb), output: r.out instanceof Uint8Array ? GIAI.decode(r.out) : '', stderr: String(r.err ?? ''), reason: String(r.ly ?? ''), man: r.man && String(r.man) };
 }
 
 // ---- So kết quả: bỏ qua khác biệt khoảng trắng và xuống dòng ----
@@ -72,7 +72,7 @@ const CHECKERS = {
 export const check = (code, input, expected, output) => (CHECKERS[code] ? CHECKERS[code](input, expected, output) : same(expected, output));
 
 // Bài vẽ hình (so: 'dong'): so từng dòng, dấu cách đầu dòng cũng tính, chỉ bỏ dấu cách thừa cuối dòng và dòng trống cuối cùng
-const dong = s => s.replace(/\r/g, '').replace(/[ \t]+$/gm, '').replace(/^\n+|\n+$/g, ''), dung = (p, i, e, o) => (p.so === 'dong' ? dong(e) === dong(o) : check(p.code, i, e, o)), han = p => ({ ...p.limits, tep: p.tep });
+const dong = s => { const L = s.replace(/\r/g, '').split('\n').map(l => l.trimEnd()); let a = 0, b = L.length; while (a < b && !L[a]) a++; while (b > a && !L[b - 1]) b--; return L.slice(a, b).join('\n'); }, dung = (p, i, e, o) => (p.so === 'dong' ? dong(e) === dong(o) : check(p.code, i, e, o)), han = p => ({ ...p.limits, tep: p.tep });
 
 // Mỗi lúc chỉ chấm một bài để đo giờ cho đúng
 let hang = Promise.resolve(); const lanLuot = f => { const r = hang.then(f); hang = r.catch(() => {}); return r; };
@@ -83,14 +83,16 @@ export const chayThu = (p, { lang, source, input }, signal, bao) => lanLuot(asyn
   const r = await chay(b, input, han(p), signal), s = p.samples.find(x => x.input.trim() === input.trim());
   return { ...r, output: cut(r.output), match: s && r.status === 'OK' && p.code !== 'OLP298' ? dung(p, s.input, s.output, r.output) : undefined };
 });
-// tests: hàm lấy bộ test. send: báo từng bước ra trang. Bị dừng giữa chừng thì ném lỗi, không có kết quả
+// tests: hàm lấy bộ test. send: báo từng bước ra trang. Bị dừng giữa chừng thì ném lỗi, không có kết quả.
+// Ba test liền nhau chạy mãi không xong thì thôi chấm tiếp (rec.som): lặp vô hạn mà chờ đủ mọi test thì mất cả phút
 export const nop = (p, { lang, source }, tests, send, signal, bao) => lanLuot(async () => {
   signal.throwIfAborted(); const [T, b] = await Promise.all([tests(), dich(lang, source, p.limits.mb, signal, bao)]), rec = { id: Date.now(), at: new Date().toISOString(), code: p.code, lang, source, verdict: 'AC', ms: 0, kb: 0, passed: 0, total: T.length };
   send({ type: 'start', total: T.length }); if (b.loi) return Object.assign(rec, { verdict: 'CE', error: b.loi });
-  for (const [i, t] of T.entries()) {
+  let cat = 0; for (const [i, t] of T.entries()) {
     const r = await chay(b, t.input, han(p), signal), v = r.status !== 'OK' ? r.status : dung(p, t.input, t.output, r.output) ? 'AC' : 'WA';
     if (v === 'AC') rec.passed++; else if (rec.verdict === 'AC') rec.verdict = v; rec.ms = Math.max(rec.ms, r.ms); rec.kb = Math.max(rec.kb, r.kb);
     send({ type: 'test', i, verdict: v, ms: r.ms, kb: r.kb, sample: t.sample, mine: t.mine, ...(v !== 'AC' && { input: cut(t.input), expected: cut(t.output), output: cut(r.output), note: [r.reason, r.stderr.trim()].filter(Boolean).join('\n') }) });
+    cat = r.cat ? cat + 1 : 0; if (cat === 3 && i + 1 < T.length) { rec.som = true; break; }
   }
   return rec;
 });

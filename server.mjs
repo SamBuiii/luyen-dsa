@@ -5,7 +5,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 const mo = () => process.argv.includes('--open') && import('child_process').then(c => c.exec(`start "" ${U}`));
 http.createServer((req, res) => {
   let p; try { p = decodeURI(req.url.split('?')[0]); } catch { p = ''; } const d = p.slice(BASE.length - 1), GOC = d.startsWith('/rieng/') ? RIENG : DOCS, f = path.join(GOC, (GOC === RIENG ? d.slice(6) : d).replace(/\/$/, '/index.html')), loai = MIME[path.extname(f)];
-  if (!p.startsWith(BASE) || !f.startsWith(GOC + path.sep) || !loai || !fs.existsSync(f)) { res.writeHead(404); res.end('404'); return; }
+  if ((GOC === RIENG && !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '')) || !p.startsWith(BASE) || !f.startsWith(GOC + path.sep) || !loai || !fs.existsSync(f)) { res.writeHead(404); res.end('404'); return; }
   const text = /text|json/.test(loai), s = fs.statSync(f), tag = `"${s.size}-${s.mtimeMs}"`; if (req.headers['if-none-match'] === tag) { res.writeHead(304); res.end(); return; }
   res.writeHead(200, { 'Content-Type': loai + (text ? '; charset=utf-8' : ''), 'Content-Length': s.size, 'Cache-Control': 'no-cache', ETag: tag }); fs.createReadStream(f).pipe(res);
 }).on('error', e => { if (e.code !== 'EADDRINUSE') throw e; console.log('Web đang chạy sẵn ở ' + U); mo(); }).listen(PORT, '127.0.0.1', () => { console.log('Mở ' + U); mo(); });

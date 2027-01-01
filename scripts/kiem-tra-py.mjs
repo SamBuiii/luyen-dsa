@@ -10,5 +10,20 @@ const SAI = [ // mã bài, code, kết quả phải ra
   ['PY0422', null, 'WA'], // thiếu dấu cách đầu dòng
 ];
 if (!loc.length || loc.includes('sai')) for (const [c, s, want] of SAI) { const r = await nop(c, s?.replace('G0', await b.js(async c => JSON.stringify((await T(c))[0].input.split('\n')[0]), c)) ?? 'import io, sys\n_p = print\n_b = io.StringIO()\nsys.stdout = _b\n' + (await b.js(c => G[c].code[0], c)) + '\nsys.stdout = sys.__stdout__\n_p("\\n".join(l.strip() for l in _b.getvalue().split("\\n")))'); const ok = r.v === want; bad += !ok; console.log(ok ? 'ok ' : 'SAI', c, want, r.v, r.x?.note?.split('\n')[0] || r.err?.split('\n').pop() || ''); }
+// Code Python chép của người khác không được đọc dữ liệu trong trình duyệt, không được giả kết quả; bài trước không được làm hỏng bài sau
+const JS = s => `from pyodide.code import run_js\n${s}`, F = ['in.txt', 'out.txt'], AN = [ // tên, code, trạng thái, in ra, tep
+  ['không ra mạng, không đọc kho dữ liệu', JS(`print([k for k in ['fetch','indexedDB','caches','XMLHttpRequest','WebSocket','BroadcastChannel','importScripts','Worker','EventSource','postMessage'] if run_js(f"typeof self.{k}") != 'undefined'], run_js("typeof navigator.storage"))`), 'OK', '[] undefined'],
+  ['không gửi được kết quả giả', JS(`run_js("postMessage({xong:{st:'OK',ms:'<img src=x>'}})")`), 'RTE', ''],
+  ['sửa hàm có sẵn', 'import builtins, sys, decimal\nbuiltins.len = lambda x: 42\nsys.set_int_max_str_digits(0)\ndecimal.getcontext().prec = 5\nsys.path.clear()\nopen("toan.py", "w").write("x = 1")\nprint(len([1]))', 'OK', '42'],
+  ['bài sau vẫn sạch', 'import sys, decimal, os\nprint(len([1]), sys.get_int_max_str_digits(), decimal.getcontext().prec, len(sys.path) > 0, os.listdir())', 'OK', '1 4300 28 True []'],
+  ['tạo module', 'open("toan.py", "w").write("x = 1")\nimport toan\nprint(toan.x)', 'OK', '1'], ['module của bài trước đã mất', 'import toan', 'RTE', ''],
+  ['tạo thư mục trùng tên file', 'import os\nos.remove("in.txt")\nos.makedirs("in.txt/a")\nopen("out.txt", "w").close()', 'OK', '', F], ['bài file kế tiếp', 'import os\nopen("out.txt", "w").write(open("in.txt").read() + str(os.listdir()))', 'OK', "hi\n['in.txt', 'out.txt']", F],
+  ['file quá lớn', 'f = open("out.txt", "w")\nfor i in range(80): f.write("x" * 10 ** 6)\nf.close()', 'OLE', '', F], ['sau đó vẫn chạy', 'print("ok")', 'OK', 'ok'],
+];
+if (!loc.length || loc.includes('sai')) {
+  for (const [ten, source, st, ra, tep] of AN) { const r = await b.js(async (source, tep) => C.chayThu({ code: 'X', samples: [], limits: { ms: 2000, mb: 256 }, tep }, { lang: 'py', source, input: 'hi' }, new AbortController().signal), source, tep); const ok = r.status === st && r.output.trim() === ra; bad += !ok; console.log(ok ? 'ok ' : 'SAI', ten, ok ? '' : JSON.stringify(r).slice(0, 400)); }
+  const nhanh = await b.js(async () => { const thu = async (source, n) => { const t = performance.now(), r = await C.nop({ code: 'X', so: 'dong', samples: [], limits: { ms: 1000, mb: 256 } }, { lang: 'py', source }, async () => Array.from({ length: n }, () => ({ input: '', output: 'x' })), () => {}, new AbortController().signal); return [r.verdict, !!r.som, performance.now() - t]; }; return [await thu('print(" " * 300000 + "x" + "\\n" * 300000 + "y")', 1), await thu('while True: pass', 9)]; });
+  for (const [ten, [v, som, ms], ok] of [['so kết quả nhiều dấu cách', nhanh[0], nhanh[0][0] === 'WA' && nhanh[0][2] < 2000], ['lặp vô hạn thì dừng sớm', nhanh[1], nhanh[1][0] === 'TLE' && nhanh[1][1] && nhanh[1][2] < 25000]]) { bad += !ok; console.log(ok ? 'ok ' : 'SAI', ten, v, som ? 'dừng sớm' : '', Math.round(ms) + 'ms'); }
+}
 console.log('Lâu nhất:', lau.sort((a, b) => b[0] - a[0]).slice(0, 12).map(([m, c]) => `${c} ${m}ms`).join(', ')); if (b.loi.length) { bad++; console.log(b.loi.join('\n')); }
 console.log(bad ? bad + ' LỖI' : `TẤT CẢ ĐẠT (${n} lời giải)`); await b.dong(); srv.kill(); process.exit(bad ? 1 : 0);

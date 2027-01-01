@@ -44,7 +44,7 @@ export async function xuat() {
 export async function nhap(o) {
   if (o?.app !== KHO || !Array.isArray(o.nop)) throw new Error('file này không phải bản sao lưu của web');
   const co = new Set(DE.map(p => p.code)), cu = new Set(subs.map(s => s.id)), so = x => (Number.isFinite(+x) ? Math.round(+x) : 0), gio = x => (Number.isNaN(Date.parse(x)) ? new Date().toISOString() : new Date(x).toISOString()), chu = x => typeof x === 'string', dem = { nop: 0, dau: 0, test: 0, nhap: 0 };
-  const nop = o.nop.filter(s => s && co.has(s.code) && VER.includes(s.verdict) && Object.hasOwn(LANGS, s.lang) && chu(s.source) && Number.isSafeInteger(s.id) && !cu.has(s.id)).map(s => ({ id: s.id, at: gio(s.at), code: s.code, lang: s.lang, source: s.source, verdict: s.verdict, ms: so(s.ms), kb: so(s.kb), passed: so(s.passed), total: so(s.total), ...(chu(s.error) && { error: s.error }) }));
+  const nop = o.nop.filter(s => s && co.has(s.code) && VER.includes(s.verdict) && Object.hasOwn(LANGS, s.lang) && (!laPy(s.code) || s.lang === 'py') && chu(s.source) && Number.isSafeInteger(s.id) && !cu.has(s.id)).map(s => ({ id: s.id, at: gio(s.at), code: s.code, lang: s.lang, source: s.source, verdict: s.verdict, ms: so(s.ms), kb: so(s.kb), passed: so(s.passed), total: so(s.total), ...(chu(s.error) && { error: s.error }) }));
   await lam('nop', s => { nop.forEach(x => s.put(x)); }, true); dem.nop = nop.length;
   const moi = Object.entries(o.dau || {}).filter(([c, d]) => co.has(c) && d && (d.xong || d.sao)).map(([c, d]) => { const x = { ...(d.xong && { xong: gio(d.xong) }), ...(d.sao && { sao: gio(d.sao) }), ...dau.get(c) }; return [c, x]; });
   await lam('dau', s => { moi.forEach(([c, x]) => s.put(x, c)); }, true); dem.dau = moi.length;

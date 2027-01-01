@@ -23,6 +23,7 @@ Lịch sử nộp, dấu đã làm, sao, test tự thêm, code viết dở và k
 - Test là tự sinh, không phải test thật của trường. Bài ghi "test nhỏ" chưa thử số lớn, AC ở đây chưa chắc đã đúng hẳn.
 - Trình duyệt chạy chậm hơn máy chấm thật nên giới hạn giờ được nới 1,5 lần với C và C++, 2 lần với Python. Chạy quá giờ của đề mà vẫn qua thì web có nhắc.
 - Bài Python so output từng dòng, kể cả dấu cách đầu dòng; dấu cách thừa cuối dòng thì bỏ qua.
+- Ba test liền chạy mãi không xong thì web dừng chấm sớm, các test sau không tính.
 - `try/catch` không bắt được exception, `long` và `size_t` rộng 32 bit (dùng `long long` cho số lớn), không có `ext/pb_ds`.
 
 ## Trợ giảng AI
@@ -41,6 +42,7 @@ Web nằm trọn trong `docs/`, GitHub Pages phát thẳng thư mục này. Xem 
 | `docs/cham/goi/` | Trình biên dịch đã đóng gói, do `scripts/dong-goi.mjs` tạo |
 | `docs/kho.js`, `docs/sao-luu.js` | Dữ liệu trong trình duyệt, sao lưu |
 | `docs/hoc.js` | Trang lí thuyết |
+| `docs/index.html`, `docs/dau.js` | Khung trang, danh sách nơi web được phép gọi tới (Content-Security-Policy), báo lỗi khi không tải được |
 | `docs/ai.js`, `docs/chat.js` | Trợ giảng AI |
 | `docs/app.js`, `docs/ban.js`, `docs/tim.js` | Trang bài, trang chủ, bảng tìm |
 | `scripts/sua-de.mjs`, `scripts/do-kho.mjs` | Chỗ sửa chữ trong đề, độ khó |

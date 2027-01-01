@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Trong trình duyệt có khóa AI của người dùng: trang chỉ được chạy code của chính web và chỉ được gửi dữ liệu tới Google -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Luyện DSA</title>
 <meta name="description" content="Luyện 383 bài Cấu trúc dữ liệu và giải thuật, 293 bài Python kèm lí thuyết, chấm C++, C và Python ngay trong trình duyệt.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8.5' fill='%237a3cf0'/%3E%3Cpath d='M8 16.600 13.500 22.600 23.500 10.200' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='16.600' r='2.800'/%3E%3Ccircle cx='13.500' cy='22.600' r='2.800'/%3E%3Ccircle cx='23.500' cy='10.200' r='3.800'/%3E%3C/g%3E%3C/svg%3E">
-<script>document.documentElement.dataset.theme = localStorage.color || 'light'</script>
+<script src="dau.js"></script>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="vendor/codemirror.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="chuyen.css">
