@@ -1,0 +1,1 @@
+[{"sample":true,"input":"A","output":"b"},{"sample":false,"input":"Z","output":"a"},{"sample":false,"input":"z","output":"a"},{"sample":false,"input":"Y","output":"z"},{"sample":false,"input":"a","output":"b"},{"sample":false,"input":"m","output":"n"},{"sample":false,"input":"M","output":"n"},{"sample":false,"input":"v","output":"w"},{"sample":false,"input":"c","output":"d"}]

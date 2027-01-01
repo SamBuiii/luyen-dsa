@@ -8,7 +8,7 @@ const RM = matchMedia('(prefers-reduced-motion:reduce)').matches, clamp = (a, v,
 const SPRING = 'linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)';
 const anim = (el, kf, o) => (RM || !el ? null : el.animate(kf, { fill: 'none', ...o }));
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-export const IC = { x: svg('M6 6l12 12M18 6 6 18'), max: svg('M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'), prev: svg('m14 6-6 6 6 6'), next: svg('m10 6 6 6-6 6'), back: svg('M20 12H5m6-6.500L4.500 12 11 18.500'), luu: svg('M12 4v10m-4.500-4L12 14.500 16.500 10M5 15v3.500a1.500 1.500 0 0 0 1.500 1.500h11a1.500 1.500 0 0 0 1.500-1.500V15'), find: svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM16 16l4.500 4.500') };
+export const IC = { x: svg('M6 6l12 12M18 6 6 18'), max: svg('M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'), prev: svg('m14 6-6 6 6 6'), next: svg('m10 6 6 6-6 6'), back: svg('M20 12H5m6-6.500L4.500 12 11 18.500'), luu: svg('M12 4v10m-4.500-4L12 14.500 16.500 10M5 15v3.500a1.500 1.500 0 0 0 1.500 1.500h11a1.500 1.500 0 0 0 1.500-1.500V15'), sach: svg('M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.500 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500ZM12 6.500v13'), find: svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM16 16l4.500 4.500') };
 // Logo: ba nút của đồ thị nối thành dấu tích AC
 export const LOGO = `<svg class="lo" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8.5" fill="var(--ac)"/><path d="M8 16.600 13.500 22.600 23.500 10.200" fill="none" stroke="var(--on)" stroke-width="2.4"/><g fill="var(--on)"><circle cx="8" cy="16.600" r="2.800"/><circle cx="13.500" cy="22.600" r="2.800"/><circle cx="23.500" cy="10.200" r="3.800"/></g></svg>`;
 // Ngôi nhà ở nút về trang chủ
@@ -39,10 +39,11 @@ export const level = (d = 0, own) => `<div class="lv" data-l="${d}" style="--n:$
 
 /* ---------- Bản đồ ---------- */
 const W = 640, H = 470, G = 60; let seen = false; // cỡ một khung và khoảng cách, tính theo đơn vị bản đồ
-export function mountMap(app, { problems, topicName, F, save, back, canBack, next, random, tools, brand }) {
+// mon: nút chọn phần luyện. hoc: các bài lí thuyết { ma, ten, topic }, phần DSA thì rỗng. last: mã bài mở gần nhất. moi: vừa đổi phần nên cho các khung hiện dần như lúc mới vào
+export function mountMap(app, { problems, topicName, F, save, back, canBack, next, random, tools, brand, mon, hoc, last, moi }) {
   const T = [...new Set(problems.map(p => p.topic))].map(t => ({ t, list: problems.filter(p => p.topic === t) })), LABEL = { no: 'bài chưa làm', AC: 'bài đã làm', bad: 'bài đang sai', sao: 'bài gắn sao' }, by = new Map(problems.map(p => [p.code, p]));
-  app.innerHTML = `<div class="map"><div class="cv"><div class="wd">${T.map(({ t }) => `<section class="fr" data-t="${esc(t)}" style="--h:${hue(t)}"><h2><button type="button">${esc(topicName(t))}</button><small></small></h2><div class="far">${hinh(t)}<p><b></b> <span></span></p></div><div class="near" inert></div></section>`).join('')}</div></div>
-  <div class="dock"><div class="bar"><button type="button" class="btn bk" data-up title="Quay lại (Esc)" aria-label="Quay lại">${IC.back}<span>Quay lại</span></button><i class="cut"></i>${brand}</div><div class="bar find"><button type="button" class="btn fi" data-find title="Phím /">${IC.find}<span>Tìm bài theo tên, chủ đề</span></button><select aria-label="Trạng thái">${STATES}</select><button type="button" class="btn" data-rand>Ngẫu nhiên</button><a class="btn main" data-next>Làm tiếp</a></div>
+  app.innerHTML = `<div class="map"><div class="cv"><div class="wd">${T.map(({ t }) => `<section class="fr" data-t="${esc(t)}" style="--h:${hue(t)};--mf:${Math.round(1200 / topicName(t).length)}px"><h2><button type="button">${esc(topicName(t))}</button><small></small></h2><div class="far">${hinh(t)}<p><b></b> <span></span></p></div><div class="near" inert></div></section>`).join('')}</div></div>
+  <div class="dock"><div class="bar"><button type="button" class="btn bk" data-up title="Quay lại (Esc)" aria-label="Quay lại">${IC.back}<span>Quay lại</span></button><i class="cut"></i>${brand}${mon}</div><div class="bar find"><button type="button" class="btn fi" data-find title="Phím /">${IC.find}<span>Tìm bài theo tên, chủ đề</span></button><select aria-label="Trạng thái">${STATES}</select>${hoc.length ? '<a class="btn lh" href="#/ly-thuyet">Lí thuyết</a>' : ''}<button type="button" class="btn" data-rand>Ngẫu nhiên</button><a class="btn main" data-next>Làm tiếp</a></div>
   <div class="bar zoom"><button type="button" class="btn ic" data-z="-1" aria-label="Thu nhỏ">${svg('M5 12h14')}</button><output aria-label="Độ phóng"></output><button type="button" class="btn ic" data-z="1" aria-label="Phóng to">${svg('M5 12h14M12 5v14')}</button><button type="button" class="btn" data-z="0">Xem hết</button>${tools}<button type="button" class="btn ic lb" data-luu title="Dữ liệu của bạn: sao lưu, chuyển sang máy khác" aria-label="Dữ liệu của bạn">${IC.luu}</button></div></div></div>`;
   const root = $('.map', app), cv = $('.cv', app), wd = $('.wd', app), dock = $('.dock', app), fr = $$('.fr', app), off = [], on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); off.push(() => el.removeEventListener(ev, fn, o)); };
   let s = 1, x = 0, y = 0, z = 1, tw = W, th = H, vw, vh, sAll, sOpen, sel = null, timer;
@@ -65,10 +66,10 @@ export function mountMap(app, { problems, topicName, F, save, back, canBack, nex
   };
   const all = t => { shut(); s = sAll; x = (vw - wd.offsetWidth * s) / 2; y = Math.max(vw < 700 ? -G * s + 12 : 0, (vh - wd.offsetHeight * s) / 2); view(t); };
   // Chọn số cột, cỡ chữ (f) và chiều cao dòng (rh) sao cho danh sách n bài lấp đầy khung w x h. Màn rộng thì bớt một cột bên trái (side) cho tên, hình và số bài
-  const plan = (n, w, h) => {
+  const plan = (n, w, h, them) => { // them: số dòng cho hàng lí thuyết nằm trên danh sách
     const s0 = w < 1060 * z ? 0 : 270 * z, top = s0 ? 0 : 54 * z, pad = 28 * z, gap = 16 * z, H = h - top - pad; let best;
     for (let c = 1; c < 5; c++) {
-      const rows = Math.ceil(n / c), room = w - s0 - pad - (c - 1) * gap; if (c > 1 && room / c < (s0 ? 455 : 330)) break;
+      const rows = Math.ceil(n / c) + them, room = w - s0 - pad - (c - 1) * gap; if (c > 1 && room / c < (s0 ? 455 : 330)) break;
       const f = clamp(1, Math.min(H / rows / 34, room / c / (s0 ? 500 : 330)), 1.250 * z), rh = clamp(30 * f, H / rows, 54 * f), need = c * 680 * f, over = rows * rh > H + 1, pt = f / z - (over ? .5 : 0) + .5 * Math.min(1, rows * rh / H) + .2 * Math.min(1, need / room);
       if (!best || pt > best.pt) best = { pt, c, f, rh, top, side: s0 && clamp(s0, w - pad - (c - 1) * gap - need, w * .46), used: Math.min(h, rows * rh + top + pad) };
     }
@@ -76,7 +77,7 @@ export function mountMap(app, { problems, topicName, F, save, back, canBack, nex
   };
   // Mở một chủ đề: chỉ còn khung đó trên màn hình, giãn ra cho kín màn
   const open = (f, t) => {
-    root.classList.toggle('still', !t); sel = f; F.topic = f.dataset.t; save(); dice(); glow(null); fill(f); const m = vw < 700 ? 8 : 14 * z, ph = vh - 18 * z, pw = Math.min(vw - 2 * m, 2.400 * ph), g = plan(Math.max(1, L[fr.indexOf(f)].length), pw, ph), hh = g.side ? ph : Math.max(200, g.used);
+    root.classList.toggle('still', !t); sel = f; F.topic = f.dataset.t; save(); dice(); glow(null); fill(f); const m = vw < 700 ? 8 : 14 * z, ph = vh - 18 * z, pw = Math.min(vw - 2 * m, 2.400 * ph), g = plan(Math.max(1, L[fr.indexOf(f)].length), pw, ph, lt(f.dataset.t) ? 1 : 0), hh = g.side ? ph : Math.max(200, g.used);
     fr.forEach(q => { q.classList.toggle('sel', q === f); q.style.width = (q === f ? pw / sOpen : tw) + 'px'; q.style.height = (q === f ? hh / sOpen : th) + 'px'; }); f.classList.toggle('wide', !!g.side); f.classList.toggle('mot', g.c === 1);
     for (const [k, v] of [['--k', g.f / sOpen], ['--nc', g.c], ['--q', clamp(.850, g.side / (360 * z), 2)], ['--rh', g.rh / sOpen + 'px'], ['--sw', g.side / sOpen + 'px'], ['--top', g.top / sOpen + 'px']]) f.style.setProperty(k, v);
     s = sOpen; x = Math.round((vw - pw) / 2) - f.offsetLeft * s; y = Math.round(m + (ph - hh) / 2) - f.offsetTop * s; view(t); if (!t) { root.offsetWidth; root.classList.remove('still'); }
@@ -94,8 +95,9 @@ export function mountMap(app, { problems, topicName, F, save, back, canBack, nex
   on(cv, 'pointermove', e => { if (e.pointerType === 'mouse') glow(e.target.closest('.sel .r')); }); on(cv, 'pointerleave', () => glow(null)); on(cv, 'focusin', e => { if (e.target.matches(':focus-visible')) glow(e.target.closest('.sel .r')); });
   const wrong = p => (state(p) === 'bad' ? p.status : ''), item = p => `<div class="r">${tickRow(p)}<a href="#/${p.code}"><span>${esc(p.title)}</span><em class="${wrong(p)}">${wrong(p)}</em>${level(p.difficulty, p.levelOwn)}<small>${p.code}</small></a>${starRow(p)}</div>`;
   // Chỉ dựng dòng bài của chủ đề đang mở. Dựng sẵn cả 383 bài thì mỗi lần về trang chủ bị khựng gần nửa giây
+  const lt = t => { const a = hoc.filter(x => x.topic === t); return a.length ? `<div class="lt">${IC.sach}${a.map(x => `<a href="#/ly-thuyet/${x.ma}">${esc(x.ten)}</a>`).join('')}</div>` : ''; };
   let L = [], lit = null; const empty = () => { if (lit) $('.near', lit).innerHTML = ''; lit = hot = null; };
-  const fill = f => { if (lit === f) return; empty(); lit = f; $('.near', f).innerHTML = L[fr.indexOf(f)].map(item).join('') || '<p>Không có bài nào ở trạng thái này.</p>'; };
+  const fill = f => { if (lit === f) return; empty(); lit = f; $('.near', f).innerHTML = lt(f.dataset.t) + (L[fr.indexOf(f)].map(item).join('') || '<p>Không có bài nào ở trạng thái này.</p>'); };
   const dice = () => { const b = $('[data-rand]', app); b.disabled = !random(); b.title = b.disabled ? 'Không có bài nào ở trạng thái này' : ''; };
   // Số đếm, nút Làm tiếp và chữ WA, TLE… ở từng dòng. Gọi lại mỗi khi trạng thái bài đổi. Dòng bài giữ nguyên chỗ dù không còn khớp bộ lọc, để tích liền nhiều bài không bấm nhầm dòng
   const sync = () => {
@@ -127,8 +129,8 @@ export function mountMap(app, { problems, topicName, F, save, back, canBack, nex
   $('[data-rand]', app).onclick = () => { const c = random(); if (c) location.hash = '#/' + c; };
   const again = () => { layout(); if (sel) open(sel); else all(); }; let vw0 = innerWidth; on(window, 'resize', () => { if (innerWidth !== vw0 || !document.activeElement.matches('input')) { vw0 = innerWidth; again(); } });
   draw(); layout(); const f0 = fr.find(f => f.dataset.t === F.topic);
-  if (f0) { open(f0); const r = $(`.r a[href="#/${CSS.escape(localStorage.last || '')}"]`, f0)?.parentNode; if (r) { r.parentNode.scrollTop = r.offsetTop - r.parentNode.clientHeight / 2; } }
-  else { all(); if (!seen) fr.forEach((f, i) => anim(f, [{ transform: 'scale(.86) translateY(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: i * 35, easing: SPRING, fill: 'backwards' })); }
+  if (f0) { open(f0); const r = $(`.r a[href="#/${CSS.escape(last || '')}"]`, f0)?.parentNode; if (r) { r.parentNode.scrollTop = r.offsetTop - r.parentNode.clientHeight / 2; } }
+  else { all(); if (!seen || moi) fr.forEach((f, i) => anim(f, [{ transform: 'scale(.86) translateY(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: i * 35, easing: SPRING, fill: 'backwards' })); }
   seen = true;
   document.fonts.ready.then(() => { if (root.isConnected && !moved) again(); });
   return { sync, leave() { clearTimeout(timer); off.forEach(f => f()); } };

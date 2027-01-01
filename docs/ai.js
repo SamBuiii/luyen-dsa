@@ -15,6 +15,7 @@ const MODELS = {
 };
 // Khóa chỉ nằm trong trình duyệt này, không vào bản sao lưu, chỉ gửi tới Google
 const getKey = () => localStorage.geminiKey || '';
+const system = p => (p.mon === 'py' ? SYSTEM.replace('môn Cấu trúc dữ liệu và giải thuật', 'môn lập trình Python cho người mới học') + `\nSinh viên đang học Python cơ bản: giải thích bằng từ đơn giản, chỉ dùng kiến thức của chủ đề "${p.topic}" và các chủ đề trước nó, tránh thư viện lạ.` : SYSTEM);
 const SYSTEM = `Bạn là trợ giảng môn Cấu trúc dữ liệu và giải thuật, đang ngồi cạnh một sinh viên luyện bài trên trình chấm tự động. Trả lời bằng tiếng Việt, xưng "mình", gọi "bạn".
 
 Khi bài nộp chưa đúng, việc của bạn là chỉ ra chỗ sai:
@@ -53,7 +54,7 @@ function buildMessages(p, limits, turns) {
   return turns.map((t, i) => ({ role: t.role === 'assistant' ? 'assistant' : 'user', content: [i === 0 && de, t.ctx && describe(t.ctx), t.text].filter(Boolean).join('\n\n'), ...(t.role === 'assistant' && Array.isArray(t.thought) && { thought: t.thought }) }));
 }
 
-const plain = m => `${SYSTEM}\n\n${m.map(x => (m.length > 1 ? `[${x.role === 'user' ? 'Sinh viên' : 'Trợ giảng'}]\n` : '') + x.content).join('\n\n')}`;
+const plain = (sys, m) => `${sys}\n\n${m.map(x => (m.length > 1 ? `[${x.role === 'user' ? 'Sinh viên' : 'Trợ giảng'}]\n` : '') + x.content).join('\n\n')}`;
 
 const headers = key => ({ 'Content-Type': 'application/json', 'x-goog-api-key': key }); // Google không cho trình duyệt gửi header Api-Revision; không gửi thì dùng bản mới nhất
 const offline = () => Object.assign(new Error('Không kết nối được tới Google. Kiểm tra mạng.'), { told: true });
@@ -158,5 +159,5 @@ async function chat({ id, system, messages }, send, signal) {
 }
 
 // Câu hỏi soạn sẵn để dán vào AI khác, không cần khóa
-export const prompt = (p, turns) => plain(buildMessages(p, p.limits, turns));
-export const hoi = (p, model, turns, send, signal) => chat({ id: Object.hasOwn(MODELS, model) ? model : LITE, system: SYSTEM, messages: buildMessages(p, p.limits, turns) }, send, signal);
+export const prompt = (p, turns) => plain(system(p), buildMessages(p, p.limits, turns));
+export const hoi = (p, model, turns, send, signal) => chat({ id: Object.hasOwn(MODELS, model) ? model : LITE, system: system(p), messages: buildMessages(p, p.limits, turns) }, send, signal);

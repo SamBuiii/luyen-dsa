@@ -23,10 +23,10 @@ export function mountFind({ list, topicName, plain }) {
     box.innerHTML = rows.map((p, i) => `<a role="option" tabindex="-1" id="fr${i}" href="#/${p.code}"${p.code === here ? ' class="cur"' : ''}>${tickFind(p)}<b>${hit(p, w)}</b><small>${esc(topicName(p.topic))}</small>${level(p.difficulty, p.levelOwn)}<small>${p.code}</small>${starFind(p)}</a>`).join('') || `<p>Không có bài nào khớp${S.t || S.st || S.lv ? ' với bộ lọc này. <button type="button" data-all>Tìm trong mọi bài</button>' : '. Thử gõ ít chữ hơn, không cần gõ dấu.'}</p>`;
     const i = keep ? rows.findIndex(p => p.code === here) : -1; box.scrollTop = 0; pick(Math.max(0, i), i > 0 ? 'center' : 'nearest');
   };
-  const set = x => { Object.assign(S, x); draw(); };
+  const set = x => { Object.assign(S, x); draw(); }; // moi(): đổi phần luyện thì bỏ chủ đề đang lọc
   inp.oninput = () => set({ q: inp.value }); $('.ft').onchange = e => set({ t: e.target.value }); $('.fs').onchange = e => set({ st: e.target.value }); $('.fk').onchange = e => set({ lv: e.target.value });
   inp.onkeydown = e => { const go = { ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8 }[e.key]; if (go) { e.preventDefault(); pick(at + go); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); d.close(); } else if (e.key === 'Enter') { e.preventDefault(); box.querySelectorAll('a')[at]?.click(); } };
   d.onclick = e => { if (e.target.closest('.ck:not([data-s=AC]),.sk')) return; const b = e.target.closest('[data-t]'); // bấm ô đánh dấu, ngôi sao thì ở nguyên trong bảng tìm
     if (e.target === d || e.target.closest('[data-x],.fl a')) d.close(); else if (b) { set({ t: b.dataset.t }); if (matchMedia('(hover:hover)').matches) inp.focus(); } else if (e.target.closest('[data-all]')) set({ t: '', st: '', lv: '' }); };
-  return { open(x) { if (d.open) return; Object.assign(S, x); d.showModal(); inp.value = S.q; draw(true); inp.focus(); inp.select(); }, close: () => d.close(), get isOpen() { return d.open; } };
+  return { moi: () => set({ q: '', t: '' }), open(x) { if (d.open) return; Object.assign(S, x); d.showModal(); inp.value = S.q; draw(true); inp.focus(); inp.select(); }, close: () => d.close(), get isOpen() { return d.open; } };
 }

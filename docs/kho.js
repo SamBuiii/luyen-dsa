@@ -15,15 +15,21 @@ async function docMay() {
 function gan() { const st = {}; for (const s of subs) if (st[s.code] !== 'AC') st[s.code] = s.verdict; for (const p of DE) { p.status = st[p.code]; p.done = !!dau.get(p.code)?.xong; p.star = !!dau.get(p.code)?.sao; } return DE; }
 // Danh sách bài kèm trạng thái. Trình duyệt chặn lưu (ẩn danh) thì vẫn dùng được, chỉ là đóng trang là mất
 export async function tai() {
-  DE ??= (await lay('data/de.json')).map(({ timeLimitMs, memoryLimitMb, full, ...p }) => ({ ...p, limits: { ms: timeLimitMs || 2000, mb: memoryLimitMb || 195.3 }, smallTests: !full }));
+  DE ??= (await Promise.all([['dsa', 'data/'], ['py', 'data/python/']].map(async ([mon, d]) => (await lay(d + 'de.json')).map(p => ({ ...p, mon }))))).flat().map(({ timeLimitMs, memoryLimitMb, full, ...p }) => ({ ...p, limits: { ms: timeLimitMs || 2000, mb: memoryLimitMb || 195.3 }, smallTests: !full }));
   try { await docMay(); } catch (e) { console.warn('Không đọc được dữ liệu trong trình duyệt', e); } return gan();
 }
 export const soNop = () => subs.length;
 export const lichSu = code => subs.filter(s => s.code === code).reverse();
 export const testRieng = async code => { try { return (await lam('test', s => s.get(code))) || []; } catch { return []; } };
-export const test = async code => [...await lay(`data/tests/${encodeURIComponent(code)}.json`).catch(() => { throw new Error('Chưa tải được bộ test. Kiểm tra mạng rồi nộp lại'); }), ...(await testRieng(code)).map(t => ({ ...t, mine: true }))];
+const laPy = code => /^PY\d{4}$/.test(code);
+export const test = async code => [...await lay(`data/${laPy(code) ? 'python/' : ''}tests/${encodeURIComponent(code)}.json`).catch(() => { throw new Error('Chưa tải được bộ test. Kiểm tra mạng rồi nộp lại'); }), ...(await testRieng(code)).map(t => ({ ...t, mine: true }))];
 export async function luuTest(code, tests) { if (tests.length > 50) throw new Error('mỗi bài tối đa 50 test riêng, xóa bớt test cũ rồi thêm lại'); await lam('test', s => (tests.length ? s.put(tests, code) : s.delete(code)), true); return tests; }
 export async function luuNop(rec) { subs.push(rec); gan(); await lam('nop', s => s.put(rec), true); navigator.storage?.persist?.().catch(() => {}); } // persist: xin trình duyệt đừng tự xóa khi đầy ổ
+// Phần Python: gợi ý, lời giải, lời dặn của từng bài; mục lục và nội dung lí thuyết. Chỉ tải khi cần, tải rồi thì nhớ
+const nho = new Map(), mot = u => { if (!nho.has(u)) nho.set(u, lay(u).catch(e => { nho.delete(u); throw e; })); return nho.get(u); };
+export const loiGiai = async code => (laPy(code) ? (await mot('data/python/loi-giai.json'))[code] : null), mucLuc = () => mot('data/python/ly-thuyet.json'), baiHoc = ma => mot(`data/python/ly-thuyet/${ma}.json`);
+// Slide và video của khóa học chỉ có trên máy này (server.mjs phát từ data/rieng), không đưa lên mạng
+export const rieng = async () => { try { return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? await mot('rieng/muc-luc.json') : {}; } catch { return {}; } };
 // loai: 'xong' (đã làm) hoặc 'sao'
 export async function danhDau(code, loai, bat) { const d = { ...dau.get(code) }; if (bat) d[loai] ??= new Date().toISOString(); else delete d[loai]; const con = d.xong || d.sao; await lam('dau', s => (con ? s.put(d, code) : s.delete(code)), true); if (con) dau.set(code, d); else dau.delete(code); gan(); }
 export const ngheTab = f => { if (kenh) kenh.onmessage = () => docMay().then(() => { gan(); f(); }).catch(() => {}); }; // tab khác vừa lưu gì thì tab này theo

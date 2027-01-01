@@ -39,14 +39,14 @@ export async function dich(lang, source, mb, signal, bao) {
 const MA = new TextEncoder(), GIAI = new TextDecoder();
 export async function chay(b, input, lim, signal) {
   signal?.throwIfAborted(); const han = lim.ms * RONG(b.lang), vao = () => MA.encode(input.endsWith('\n') ? input : input + '\n'), tle = { status: 'TLE', ms: han, kb: 0, output: '', stderr: '', reason: '' }; let r;
-  if (b.lang === 'py') { const i = vao(); r = await P.hoi({ source: b.source, input: i, mb: lim.mb }, { choSan: true, chuyen: [i.buffer], han, signal }); if (r?.chet) P.tat(); }
+  if (b.lang === 'py') { const i = vao(); r = await P.hoi({ source: b.source, input: i, mb: lim.mb, tep: lim.tep }, { choSan: true, chuyen: [i.buffer], han, signal }); if (r?.chet) P.tat(); }
   else for (;;) {
     const i = vao(); r = await C.hoi({ mod: b.sau || b.mod, sau: !!b.sau, input: i, mb: lim.mb }, { chuyen: [i.buffer], han, signal }); if (r?.st !== 'SAU') break;
     if (!SAU) { r.st = 'RTE'; r.ly = 'đệ quy sâu quá mức trình duyệt này chịu được, thử Chrome hoặc Edge bản mới'; break; }
     const { dao } = await import('./sau.js'); b.sau = await WebAssembly.compile(await dao(b.wasm)); // từ test này trở đi chạy bản đệ quy sâu
   }
   if (!r) return tle; if (r.st === 'OK' && r.ms > han) return { ...tle, ms: r.ms, kb: r.kb };
-  return { status: r.st, ms: r.ms, kb: r.kb, output: GIAI.decode(r.out), stderr: r.err, reason: r.ly };
+  return { status: r.st, ms: r.ms, kb: r.kb, output: GIAI.decode(r.out), stderr: r.err, reason: r.ly, man: r.man };
 }
 
 // ---- So kết quả: bỏ qua khác biệt khoảng trắng và xuống dòng ----
@@ -71,21 +71,24 @@ const CHECKERS = {
 };
 export const check = (code, input, expected, output) => (CHECKERS[code] ? CHECKERS[code](input, expected, output) : same(expected, output));
 
+// Bài vẽ hình (so: 'dong'): so từng dòng, dấu cách đầu dòng cũng tính, chỉ bỏ dấu cách thừa cuối dòng và dòng trống cuối cùng
+const dong = s => s.replace(/\r/g, '').replace(/[ \t]+$/gm, '').replace(/^\n+|\n+$/g, ''), dung = (p, i, e, o) => (p.so === 'dong' ? dong(e) === dong(o) : check(p.code, i, e, o)), han = p => ({ ...p.limits, tep: p.tep });
+
 // Mỗi lúc chỉ chấm một bài để đo giờ cho đúng
 let hang = Promise.resolve(); const lanLuot = f => { const r = hang.then(f); hang = r.catch(() => {}); return r; };
 const cut = s => (s.length > 1500 ? s.slice(0, 1500) + `\n… (còn ${s.length - 1500} ký tự)` : s);
 
 export const chayThu = (p, { lang, source, input }, signal, bao) => lanLuot(async () => {
   signal.throwIfAborted(); const b = await dich(lang, source, p.limits.mb, signal, bao); if (b.loi) return { status: 'CE', error: b.loi };
-  const r = await chay(b, input, p.limits, signal), s = p.samples.find(x => x.input.trim() === input.trim());
-  return { ...r, output: cut(r.output), match: s && r.status === 'OK' && p.code !== 'OLP298' ? check(p.code, s.input, s.output, r.output) : undefined };
+  const r = await chay(b, input, han(p), signal), s = p.samples.find(x => x.input.trim() === input.trim());
+  return { ...r, output: cut(r.output), match: s && r.status === 'OK' && p.code !== 'OLP298' ? dung(p, s.input, s.output, r.output) : undefined };
 });
 // tests: hàm lấy bộ test. send: báo từng bước ra trang. Bị dừng giữa chừng thì ném lỗi, không có kết quả
 export const nop = (p, { lang, source }, tests, send, signal, bao) => lanLuot(async () => {
   signal.throwIfAborted(); const [T, b] = await Promise.all([tests(), dich(lang, source, p.limits.mb, signal, bao)]), rec = { id: Date.now(), at: new Date().toISOString(), code: p.code, lang, source, verdict: 'AC', ms: 0, kb: 0, passed: 0, total: T.length };
   send({ type: 'start', total: T.length }); if (b.loi) return Object.assign(rec, { verdict: 'CE', error: b.loi });
   for (const [i, t] of T.entries()) {
-    const r = await chay(b, t.input, p.limits, signal), v = r.status !== 'OK' ? r.status : check(p.code, t.input, t.output, r.output) ? 'AC' : 'WA';
+    const r = await chay(b, t.input, han(p), signal), v = r.status !== 'OK' ? r.status : dung(p, t.input, t.output, r.output) ? 'AC' : 'WA';
     if (v === 'AC') rec.passed++; else if (rec.verdict === 'AC') rec.verdict = v; rec.ms = Math.max(rec.ms, r.ms); rec.kb = Math.max(rec.kb, r.kb);
     send({ type: 'test', i, verdict: v, ms: r.ms, kb: r.kb, sample: t.sample, mine: t.mine, ...(v !== 'AC' && { input: cut(t.input), expected: cut(t.output), output: cut(r.output), note: [r.reason, r.stderr.trim()].filter(Boolean).join('\n') }) });
   }

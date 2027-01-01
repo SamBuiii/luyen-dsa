@@ -1,0 +1,1 @@
+[{"sample":true,"input":"4","output":"20"},{"sample":false,"input":"1","output":"2"},{"sample":false,"input":"2","output":"6"},{"sample":false,"input":"1000000","output":"1000001000000"},{"sample":false,"input":"453629","output":"205779723270"},{"sample":false,"input":"339298","output":"115123472102"},{"sample":false,"input":"464091","output":"215380920372"}]

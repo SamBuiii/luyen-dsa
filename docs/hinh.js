@@ -18,9 +18,24 @@ const DRAW = [
   () => L('M16 68 46 20M46 20 72 66M16 68 72 66M72 66 106 24M46 20 106 24', 1) + L('M16 68 46 20 72 66 106 24', 4, 'w') + [[16, 68], [46, 20], [72, 66], [106, 24]].map(([x, y], i) => C(x, y, 8, i * 2, i % 3 ? 'b' : 'h')).join('') + T(22, 42, 2, 5) + T(68, 40, 1, 6) + T(97, 52, 3, 7),
   () => L('M60 16 32 44M60 16 88 44M32 44 16 74M32 44 48 74M88 44 104 74', 1) + [[60, 16], [32, 44], [88, 44], [16, 74], [48, 74], [104, 74]].map(([x, y], i) => C(x, y, 9, i * 2, i === 0 || i === 1 || i === 4 ? 'h' : 'b')).join(''),
   () => [0, 1, 2].map(i => R(14 + i * 33, 32, 26, 26, i * 2, 'ds')).join('') + T(60, 50, '?', 6),
+  // Phần Python, xếp theo đúng thứ tự tên ở dưới
+  () => L('M60 4v10M38 36H20v22M82 36h18v22', 3) + L('M60 14 84 36 60 58 36 36Z', 0, 'h') + T(60, 41, 'if', 2) + R(5, 59, 30, 22, 5) + R(85, 59, 30, 22, 6),
+  () => L('M91 30a35 34 0 1 0 4 22', 1) + L('m95 12-3 19-18-4', 4) + [0, 1, 2].map(i => C(45 + i * 15, 46, 5, 5 + i, i === 2 ? 'h' : 'b')).join(''),
+  () => L('M4 45h22m-6-6 6 6-6 6', 0) + R(31, 20, 58, 50, 2, 'h', 9) + T(60, 50, 'f(x)', 3) + L('M94 45h22m-6-6 6 6-6 6', 5),
+  () => R(10, 6, 100, 78, 0) + R(23, 17, 74, 56, 2) + R(36, 28, 48, 34, 4) + R(49, 38, 22, 14, 6, 'h'),
+  () => [7, 2, 9, 4, 5].map((n, i) => R(8 + i * 21, 24, 19, 28, i, i === 2 ? 'h' : '') + T(17.5 + i * 21, 43, n, i) + T(17.5 + i * 21, 70, i, 5 + i)).join(''),
+  () => [0, 1, 2].map(r => [0, 1, 2, 3, 4].map(c => { const n = r * 5 + c + 2; return R(5 + c * 22, 9 + r * 25, 20, 22, r + c, [2, 3, 5, 7, 11, 13].includes(n) ? 'h' : '', 2) + T(15 + c * 22, 24.5 + r * 25, n, r + c); }).join('')).join(''),
+  () => [14, 24, 34, 44, 54, 64].map((h, i) => R(8 + i * 15, 80 - h, 11, h, i)).join('') + C(74, 34, 20, 7, 'h') + L('M88 49 108 74', 8),
+  () => C(44, 45, 29, 0) + C(76, 45, 29, 2) + L('M60 20.800A29 29 0 0 1 60 69.200A29 29 0 0 1 60 20.800Z', 5, 'h'),
+  () => [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => R(23 + c * 19, 7 + r * 19, 17, 17, r + c, r === c ? 'h' : '', 2)).join('')).join(''),
+  () => row('abcba', 42, 0, [2]) + L('M18 36C30 4 90 4 102 36M39 36C46 20 74 20 81 36', 6),
+  () => R(34, 6, 52, 26, 0, 'h') + L('M60 32v13M28 58V45h64v13', 2) + R(6, 58, 44, 25, 4) + R(70, 58, 44, 25, 5),
+  () => L('M32 5h36l20 20v60H32z', 0, 'b') + L('M68 5v20h20', 2) + L('M42 40h36M42 52h36', 4) + R(42, 63, 24, 11, 6, 'h'),
 ];
-// Thứ tự trùng với DRAW. Dạng lạ dùng hình cuối
-const NAME = ['Sinh kế tiếp', 'Quay lui - Nhánh cận', 'Giải thuật tham lam', 'Chia và trị', 'Quy hoạch động', 'Sắp xếp - Tìm kiếm', 'Ngăn xếp', 'Hàng đợi', 'Duyệt đồ thị', 'Đồ thị nâng cao', 'Cây nhị phân', '—'], HUE = [22, 250, 85, 150, 300, 200, 45, 130, 340, 270, 170, 0];
-const at = t => (NAME.includes(t) ? NAME.indexOf(t) : DRAW.length - 1);
+// Thứ tự trùng với DRAW. Dạng lạ dùng hình dấu hỏi
+const NAME = ['Sinh kế tiếp', 'Quay lui - Nhánh cận', 'Giải thuật tham lam', 'Chia và trị', 'Quy hoạch động', 'Sắp xếp - Tìm kiếm', 'Ngăn xếp', 'Hàng đợi', 'Duyệt đồ thị', 'Đồ thị nâng cao', 'Cây nhị phân', '—',
+  'Rẽ nhánh', 'Vòng lặp', 'Hàm và lý thuyết số', 'Đệ quy', 'Mảng 1 chiều', 'Cộng dồn, sàng nguyên tố', 'Sắp xếp và tìm kiếm', 'Set và dictionary', 'Mảng 2 chiều', 'Xâu ký tự', 'Lập trình hướng đối tượng', 'Đọc ghi file'],
+  HUE = [22, 250, 85, 150, 300, 200, 45, 130, 340, 270, 170, 0, 22, 200, 285, 340, 150, 85, 250, 45, 310, 175, 265, 120];
+const at = t => (NAME.includes(t) ? NAME.indexOf(t) : NAME.indexOf('—'));
 export const hue = t => HUE[at(t)];
 export const hinh = t => `<svg class="hz" viewBox="0 0 120 90" aria-hidden="true">${DRAW[at(t)]()}</svg>`;
